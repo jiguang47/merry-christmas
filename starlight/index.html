@@ -20,13 +20,31 @@ main{touch-action:pan-y;user-select:none}article{pointer-events:none}article but
 footer{letter-spacing:1.5px;font-size:12px}
 @media(max-width:550px){nav{gap:6px}#showtime{padding:0 10px;gap:4px;font-size:12px}footer{font-size:10px}header{letter-spacing:1px}}
 @media(prefers-reduced-motion:no-preference){article{animation:appear 1.9s both}@keyframes appear{from{opacity:0;filter:blur(12px);margin-top:20px}}}
+
+/* Aurora Atelier polish */
+:root{--gold:#ffe9ad;--ice:#d9f9ff;--glass:rgba(3,18,41,.35)}
+main{background:linear-gradient(110deg,#011024a8 0%,transparent 44%,#03122955 100%),url(data:image/webp;base64,SKYDATA) center/100% 100%}
+main::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 28% 40%,#4ce9d215,transparent 24%),radial-gradient(ellipse at 76% 26%,#7a5eff12,transparent 23%);filter:blur(24px);animation:auroraShift 16s ease-in-out infinite alternate}@keyframes auroraShift{to{transform:translate3d(4%, -3%,0) scale(1.08);opacity:.7}}
+main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,#01081555 100%)}
+canvas{z-index:0}
+header,footer,article{z-index:2}header{backdrop-filter:blur(5px)}
+article{padding:clamp(1.25rem,2.7vw,2.6rem);border:1px solid #ffe7b52b;border-top-color:#fff5d879;border-radius:2rem .35rem 2rem .35rem;background:linear-gradient(135deg,#071b30a8,#04122756 58%,#071b301c);backdrop-filter:blur(6px);box-shadow:0 1.5rem 5rem #0003,inset 0 1px #ffffff1c;overflow:visible}
+article::before,article::after{content:"";position:absolute;width:4.5rem;height:4.5rem;border-color:#ffe2a888;pointer-events:none}article::before{left:-1px;top:-1px;border-left:1px solid;border-top:1px solid;border-radius:2rem 0 0 0}article::after{right:-1px;bottom:-1px;border-right:1px solid;border-bottom:1px solid;border-radius:0 0 2rem 0}
+.eyebrow{font:10px Georgia,serif;letter-spacing:.34em;color:#ffe9adbb;margin-bottom:1.1rem}.eyebrow span{color:#fff6d9;margin:0 .55rem}.wishline{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap;margin-top:1.25rem}.wishline span{border:1px solid #d6f6ff30;border-radius:99px;padding:.35rem .7rem;color:#dffaffb8;font-size:11px;letter-spacing:.08em;background:#5cdcff0c}.signature{margin-top:1.15rem;font:18px v;color:#ffe3a5cc;letter-spacing:.03em}
+h1{background:linear-gradient(105deg,#fff8dc 8%,#ffce75 45%,#fff7db 69%,#d9ffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffbf5440);background-size:220% auto;animation:titleShimmer 8s linear infinite}@keyframes titleShimmer{to{background-position:220% center}}
+#openLetter{position:relative;overflow:hidden}#openLetter::after{content:"";position:absolute;inset:0;transform:translateX(-120%) skewX(-18deg);background:linear-gradient(100deg,transparent,#fff8d988,transparent);animation:buttonSheen 4.5s ease-in-out infinite}@keyframes buttonSheen{45%,100%{transform:translateX(120%) skewX(-18deg)}}
+#toast{position:absolute;left:50%;bottom:8%;z-index:4;transform:translate(-50%,1rem);padding:.6rem 1rem;border:1px solid #ffe9ad55;border-radius:99px;color:#fff7db;background:#061729b8;backdrop-filter:blur(10px);font-size:12px;letter-spacing:.16em;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+button:focus-visible{outline:2px solid #fff6c6;outline-offset:4px}dialog{z-index:5;border-radius:1.5rem .25rem 1.5rem .25rem}
+#fullscreen{width:42px;height:42px;display:grid;place-items:center}#fullscreen svg{width:18px}
+@media(max-width:550px){article{top:13%;padding:1.2rem .85rem;border-radius:1.35rem .25rem 1.35rem .25rem}.eyebrow{font-size:8px;letter-spacing:.22em;margin-bottom:.55rem}.wishline{margin-top:.75rem;gap:.3rem}.wishline span{font-size:9px;padding:.25rem .5rem}.signature{margin-top:.65rem;font-size:15px}#toast{bottom:11%;font-size:10px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){main::before,h1,#openLetter::after{animation:none!important}#toast{transition:none}}
 </style>
-<main><canvas></canvas><header><div>✧　12 / 25　 ·　 NOËL</div><nav><button id=showtime><svg viewBox="0 0 24 24"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4"/></svg>烟花秀</button><button id=replay title="重播星光" aria-label="重播星光"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button><button id=sound title="音乐盒" aria-label="音乐盒" aria-pressed=false><span><i></i><i></i><i></i><i></i><i></i></span></button></nav></header>
-<article><h1><span>Merry</span> Christmas</h1><p>圣诞快乐，愿你岁岁平安</p><button id=openLetter><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>拆开祝福</button></article>
-<footer><span>✦　拖动旋转 · 轻点放烟花</span><span>WITH LOVE　♡</span></footer>
+<main><canvas></canvas><header><div>✧　12 / 25　 ·　 NOËL</div><nav><button id=showtime><svg viewBox="0 0 24 24"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4"/></svg>烟花秀</button><button id=replay title="重播星光" aria-label="重播星光"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button><button id=sound title="音乐盒" aria-label="音乐盒" aria-pressed=false><span><i></i><i></i><i></i><i></i><i></i></span></button><button id=fullscreen title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m18 0v5h-5"/></svg></button></nav></header>
+<article><div class=eyebrow><span>✦</span>A NIGHT TO REMEMBER<span>✦</span></div><h1><span>Merry</span> Christmas</h1><p>圣诞快乐，愿你岁岁平安</p><div class=wishline><span>愿你岁岁平安</span><span>愿你所愿皆成</span><span>愿你常有欢喜</span></div><div class=signature>with all the magic in the world</div><button id=openLetter><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>拆开祝福</button></article>
+<footer><span>✦　拖动旋转 · 轻点放烟花</span><span>WITH LOVE　♡</span></footer><div id=toast role=status aria-live=polite></div>
 <dialog id=letter><button aria-label=关闭 onclick="letter.close()">×</button><h2>Dear You</h2><p>今晚，借圣诞树上最亮的那颗星，<br>替你许三个愿望。</p><p>愿你忙完回家，总有一盏灯亮着。<br>愿你遇到开心的事，<br>第一个想告诉的人，刚好也在想你。<br>愿你留给「以后」的那些小小心愿，<br>明年都能一件件实现。</p><p>✦　圣诞快乐呀　✦</p></dialog></main>
 <script>
-const c=document.querySelector('canvas'),g=c.getContext('2d'),R=Math.random,T=2*Math.PI,{sin,cos,pow}=Math
+const c=document.querySelector('canvas'),g=c.getContext('2d'),R=Math.random,T=2*Math.PI,{sin,cos,pow}=Math,toast=document.getElementById('toast'),fullscreen=document.getElementById('fullscreen')
 let w,h,x,y,H,B,start=performance.now(),last=start,fire=[],quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
 function size(){w=c.parentNode.clientWidth;h=c.parentNode.clientHeight;let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.scale(d,d);let m=w/h<=.9;x=w*(m?.5:.705);y=h*.866;H=Math.min(h*(m?.465:.666),w*(m?1.06:.72));B=Math.min(H*.415,w*(m?.395:.218))}
 size();onresize=size
@@ -37,6 +55,8 @@ let snow=Array.from({length:220},()=>[R(),R(),R(),R()*T]),tree=[]
 for(let i=0;i<5400;i++){let band=i<2400,u=band?R():Math.sqrt(R()),a=band?u*T*7+(R()-.5)*.085:T*R(),r=band?1.025+R()*.038:Math.sqrt(R())*(.92+.08*sin(45*u+a*.5));tree.push([u,a,r,band?R()*.016-.008:0,band?0:R()<.06?3:R()<.04?4:R()<.7?0:2,R(),band])}
 
 const scene=c.parentNode
+let toastTimer
+function notify(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
 let turn=0,inertia=0,drag=null,queued=[],rockets=[],dust=[]
 function burst(X,Y,k=[0,4,6,7][Math.floor(R()*4)],scale=1){
 let speed=Math.min(w*.29,h*.23)*scale
@@ -49,14 +69,17 @@ function festival(delay=0){
 let mobile=w/h<=.9
 queued=Array.from({length:delay?5:13},(_,i)=>({time:performance.now()+delay+i*420,X:w*((i%2?.76:.1)+R()*.14),Y:h*((mobile?.32:.13)+R()*.28),k:[0,4,6,7,1][i%5]}))}
 if(!quiet)festival(3030)
-showtime.onclick=()=>festival()
+showtime.onclick=()=>{festival();notify('星光烟花秀 · 已开始')}
+fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await scene.requestFullscreen()}catch(e){}notify(document.fullscreenElement?'已进入全屏':'全屏模式')}
+document.addEventListener('fullscreenchange',()=>fullscreen.setAttribute('aria-pressed',!!document.fullscreenElement))
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='Escape'&&letter.open)letter.close();if(e.key.toLowerCase()==='r'){replay.click()}else if(e.key.toLowerCase()==='m'){sound.click()}else if(e.key===' '){e.preventDefault();showtime.click()}})
 scene.onpointerdown=e=>{if(e.target.closest('button,dialog'))return;drag={id:e.pointerId,X:e.clientX,Y:e.clientY,m:false};scene.setPointerCapture(e.pointerId)}
 scene.onpointermove=e=>{
 if(drag&&drag.id===e.pointerId){let d=e.clientX-drag.X;if(Math.abs(d)>3||drag.m){drag.m=true;turn+=d*.012;inertia=d*.009;drag.X=e.clientX}}
 if(!quiet&&!letter.open&&dust.length<140)for(let i=0;i<3;i++)dust.push({X:e.clientX,Y:e.clientY-c.getBoundingClientRect().top,a:R()*T,l:1})}
-scene.onpointerup=e=>{if(drag&&!drag.m)burst(e.clientX,e.clientY-c.getBoundingClientRect().top);drag=null}
+scene.onpointerup=e=>{if(drag&&!drag.m){burst(e.clientX,e.clientY-c.getBoundingClientRect().top);notify('愿望已升空')}drag=null}
 scene.onpointercancel=()=>drag=null
-replay.onclick=()=>{start=performance.now();quiet=false;fire=[];rockets=[];festival(3030)}
+replay.onclick=()=>{start=performance.now();quiet=false;fire=[];rockets=[];festival(3030);notify('星光重新点亮')}
 function stroke(X,Y,U,V,color,width,alpha){g.globalAlpha=Math.max(0,Math.min(1,alpha));g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(X,Y);g.lineTo(U,V);g.stroke()}
 function effects(now,dt){
 for(let o of queued)if(now>=o.time)rockets.push({...o,p:0})
@@ -76,8 +99,8 @@ function crown(X,Y,r){
 dot(X,Y,r*5,0,.84);star(X,Y,r*1.5)
 g.save();g.translate(X,Y);g.globalCompositeOperation='source-over';g.globalAlpha=1
 for(let i=0;i<10;i++){g.beginPath();g.moveTo(0,0);for(let n of [i,i+1]){let a=n*T/10,L=n%2?r*.44:r;g.lineTo(sin(a)*L,-cos(a)*L)}g.fillStyle=i%2?'#ffb93e':'#fff7c9';g.fill()}g.restore();dot(X,Y,r,2,.7)}
-openLetter.onclick=()=>{letter.showModal();burst(x,y-H)}
-letter.onclick=e=>{if(e.target===letter&&e.clientX<letter.getBoundingClientRect().left)letter.close()}
+openLetter.onclick=()=>{letter.showModal();burst(x,y-H);notify('祝福已为你打开')}
+letter.onclick=e=>{if(e.target===letter)letter.close()}
 function draw(now){let dt=Math.min(.05,(now-last)/1000);last=now;let t=quiet?6:now/1000,p=quiet?1:Math.min(1,(now-start)/3600),s=H/500
 g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter'
 
@@ -87,6 +110,8 @@ for(let i=0;i<110;i++){let a=i/110;dot(w*a,h*(.06+.075*sin(a*8+t*.46)+.05*cos(a*
 for(let i=0;i<3;i++){let q=(t+i*2.3)%7;if(q<1.45){let X=w*(.86-.23*i)-q*h*.51,Y=h*(.018+q*.31);for(let j=0;j<44;j++)dot(X+j*2.6,Y-j*1.58,4-j*.07,4,(1-j/44)*sin(q*2.16)*.7);dot(X,Y,11,2,sin(q*2.16))}}
 for(let [a,b,l,q] of snow){let X=a*w+sin(t*.45+q)*22,Y=(b*h+t*(8+24*l))%h;dot(X,Y,1.6+l**4*7,2,.32+l*.46);if(l>.98)star(X,Y,3)}
 g.save();g.translate(x,y+H*.066);g.scale(1,.125);dot(0,0,B*1.52,0,.76);g.restore()
+// Orbiting halo keeps the tree readable while adding a gentle celestial layer.
+g.save();g.globalAlpha=.32+.1*sin(t*1.4);g.globalCompositeOperation='lighter';g.strokeStyle='#ffe4a0';g.lineWidth=Math.max(1,s*.9);g.beginPath();g.ellipse(x,y-H*.48,B*.57,B*.12,t*.045,0,T);g.stroke();g.globalAlpha=.16;g.beginPath();g.ellipse(x,y-H*.48,B*.69,B*.16,-t*.035,0,T);g.stroke();g.restore()
 for(let i=0;i<690;i++){let a=i*2.4,r=B*(.55+((i*157)%691)/691*.96);dot(x+cos(a)*r,y+sin(a)*r*.132+H*.043,4*s,1,.55+.35*sin(i+t*2))}
 
 for(let i=0;i<1600;i++){
