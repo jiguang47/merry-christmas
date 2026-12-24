@@ -267,6 +267,7 @@ input::placeholder,textarea::placeholder{color:#88715a;font-size:14px}
    <label>收信人<input id="recipient" autocomplete="off" maxlength="16" placeholder="给谁（选填）"></label>
    <label>落款<input id="sender" autocomplete="off" maxlength="16" placeholder="你的名字（选填）"></label>
   </div>
+  <label>称呼前缀<input id="salutation" autocomplete="off" maxlength="12" placeholder="亲爱的（也可写：致、给、To 等）"></label>
   <label>封面祝福<input id="cover" autocomplete="off" maxlength="28" placeholder="圣诞快乐，愿你岁岁平安"></label>
   <label><span class="field-head">信里想说的话<span id="counter">0 / 240</span></span>
    <textarea id="wish" rows="4" maxlength="240" placeholder="写下想送给对方的祝福，留空保留原信。"></textarea>
@@ -295,8 +296,8 @@ function notify(text) {
 // A link holds a single small UTF-8 postcard. No account, backend or shared default gets updated.
 const shareBase = 'https://jiguang47.github.io/merry-christmas/starlight/';
 const defaultCover = '圣诞快乐，愿你岁岁平安';
-const fieldIds = ['recipient','sender','cover','wish'];
-const fieldMax = [16,16,28,240];
+const fieldIds = ['recipient','sender','salutation','cover','wish'];
+const fieldMax = [16,16,12,28,240];
 const fields = fieldIds.map(byId);
 const blank = () => fields.map(() => '');
 const prefix = '#card=';
@@ -317,7 +318,7 @@ function readCard() {
     const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
     if (!Array.isArray(data) || data.length !== fieldIds.length ||
         !data.every((v,i) => typeof v === 'string' && v.length <= fieldMax[i] &&
-           !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v) && (i === 3 || !v.includes('\n')))) throw Error();
+           !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v) && (i === 4 || !v.includes('\n')))) throw Error();
     return data.map(v=>v.trim());
   } catch {
     notify('链接不完整，已显示默认贺卡');
@@ -326,10 +327,10 @@ function readCard() {
 }
 function reflect(data) {
   current = data;
-  const [recipient, sender, cover, message] = data;
+  const [recipient, sender, salutation, cover, message] = data;
   byId('greeting').textContent = cover || (recipient ? recipient + '，圣诞快乐！' : defaultCover);
   if (edit) edit.querySelector('span').textContent = data.some(Boolean) ? '编辑祝福' : '写祝福';
-  byId('dear').textContent = recipient ? '亲爱的' + recipient : 'Dear You';
+  byId('dear').textContent = recipient ? (salutation || '亲爱的') + recipient : 'Dear You';
   byId('dear').classList.toggle('english', !recipient);
   byId('original').hidden = Boolean(message);
   byId('personal').hidden = !message;
