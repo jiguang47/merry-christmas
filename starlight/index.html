@@ -80,6 +80,13 @@ h1 span{display:block;margin-right:17%}
 .glass{background:#041930c2;border-color:#fbe2a69c}
 #toast{pointer-events:none;position:absolute;left:50%;bottom:8%;border:1px solid #ffedb77a;background:#031328ea;padding:10px 20px;white-space:nowrap;border-radius:99px;color:var(--bright);font:14px var(--ui);opacity:0;transform:translate(-50%,12px);transition:opacity .3s,transform .3s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.owner-locked #edit{visibility:hidden;pointer-events:none}
+#owner-lock{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:#011025b8;backdrop-filter:blur(11px)}
+.owner-lock-card{width:min(390px,90vw);padding:30px 26px;text-align:center;border:1px solid #ffe5a77d;border-radius:18px 3px 18px 3px;color:var(--warm);background:linear-gradient(145deg,#081d36ef,#061326eb);box-shadow:0 20px 70px #0008}
+.owner-lock-card .lock-mark{width:46px;height:46px;margin:0 auto 13px;border:1px solid #ffe2a978;border-radius:50%;display:grid;place-items:center;color:var(--warm);font-size:22px}
+.owner-lock-card h2{margin:0 0 10px;font:26px/1.3 var(--serif);letter-spacing:.12em}
+.owner-lock-card p{margin:0;color:#eef8ffbd;font:14px/1.9 var(--ui);letter-spacing:.05em}
+.owner-lock-card small{display:block;margin-top:14px;color:#ffe8b78a;font:11px/1.6 var(--ui)}
 @media (max-height:600px) and (orientation:landscape){
  :root{--edges:3.5vw}
  article{--hero:min(10.8vw,14.3svh);--gap:2.1svh;top:51.3%}
@@ -224,7 +231,6 @@ input::placeholder,textarea::placeholder{color:#88715a;font-size:14px}
   <p id="greeting">圣诞快乐，愿你岁岁平安</p>
   <div class="actions">
    <button type="button" class="gold" id="openLetter" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#mail"/></svg>拆开祝福</button>
-   <button type="button" class="glass" id="edit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#pen"/></svg><span>写祝福</span></button>
   </div>
  </article>
  <footer><span><svg aria-hidden="true"><use href="#spark"/></svg>拖动旋转<span class="sep">·</span>轻点放烟花</span><span class="end" lang="en">WITH LOVE<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14 2 8.5C2 3 9 1.6 12 7c3-5.4 10-4 10 1.5C22 14 12 21 12 21Z"/></svg></span></footer>
@@ -245,32 +251,10 @@ input::placeholder,textarea::placeholder{color:#88715a;font-size:14px}
   <div id="signature" hidden></div>
   <div class="postscript" lang="en">Merry Christmas</div>
   <div class="letter-actions" hidden>
-   <button type="button" id="rewrite" class="secondary"><svg aria-hidden="true"><use href="#pen"/></svg>继续编辑</button>
    <button type="button" id="copyLetter" class="primary"><svg aria-hidden="true"><use href="#chain"/></svg>复制专属链接</button>
   </div>
   <div class="feedback" role="status"></div>
  </div>
-</dialog>
-<dialog id="editor" aria-labelledby="formTitle">
- <form id="compose" class="paper">
-  <button type="button" class="close" aria-label="关闭编辑器"><svg aria-hidden="true"><use href="#cross"/></svg></button>
-  <div class="ornament stamp"><svg aria-hidden="true"><use href="#crystal"/></svg></div>
-  <h2 id="formTitle">写一封圣诞信</h2>
-  <div class="pair">
-   <label>收信人<input id="recipient" autocomplete="off" maxlength="16" placeholder="给谁（选填）"></label>
-   <label>落款<input id="sender" autocomplete="off" maxlength="16" placeholder="你的名字（选填）"></label>
-  </div>
-  <label>封面祝福<input id="cover" autocomplete="off" maxlength="28" placeholder="圣诞快乐，愿你岁岁平安"></label>
-  <label><span class="field-head">信里想说的话<span id="counter">0 / 240</span></span>
-   <textarea id="wish" rows="4" maxlength="240" placeholder="写下想送给对方的祝福，留空保留原信。"></textarea>
-  </label>
-  <div class="hint"><span>链接里的祝福，拿到链接的人都能看到。</span><button type="button" id="reset">恢复默认</button></div>
-  <div class="letter-actions">
-   <button type="submit" id="save" class="secondary">保存并预览</button>
-   <button type="button" id="copyEdit" class="primary"><svg aria-hidden="true"><use href="#chain"/></svg>复制专属链接</button>
-  </div>
-  <div class="feedback" role="status"></div>
- </form>
 </dialog>
 <script>const byId = id => document.getElementById(id);
 const scene = byId('scene'), sound = byId('sound'), replay = byId('replay');
@@ -288,7 +272,9 @@ function notify(text) {
 // A link holds a single small UTF-8 postcard. No account, backend or shared default gets updated.
 const shareBase = 'https://jiguang47.github.io/merry-christmas/starlight/';
 const defaultCover = '圣诞快乐，愿你岁岁平安';
-const fields = ['recipient','sender','cover','wish'].map(byId);
+const fieldIds = ['recipient','sender','cover','wish'];
+const fieldMax = [16,16,28,240];
+const fields = fieldIds.map(byId);
 const blank = () => fields.map(() => '');
 const prefix = '#card=';
 let current = blank();
@@ -306,8 +292,8 @@ function readCard() {
     const base64 = raw.replaceAll('-','+').replaceAll('_','/') + '='.repeat((4 - raw.length % 4) % 4);
     const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
     const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-    if (!Array.isArray(data) || data.length !== fields.length ||
-        !data.every((v,i) => typeof v === 'string' && v.length <= fields[i].maxLength &&
+    if (!Array.isArray(data) || data.length !== fieldIds.length ||
+        !data.every((v,i) => typeof v === 'string' && v.length <= fieldMax[i] &&
            !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v) && (i === 3 || !v.includes('\n')))) throw Error();
     return data.map(v=>v.trim());
   } catch {
@@ -319,7 +305,7 @@ function reflect(data) {
   current = data;
   const [recipient, sender, cover, message] = data;
   byId('greeting').textContent = cover || (recipient ? recipient + '，圣诞快乐！' : defaultCover);
-  edit.querySelector('span').textContent = data.some(Boolean) ? '编辑祝福' : '写祝福';
+  if (edit) edit.querySelector('span').textContent = data.some(Boolean) ? '编辑祝福' : '写祝福';
   byId('dear').textContent = recipient ? '亲爱的' + recipient : 'Dear You';
   byId('dear').classList.toggle('english', !recipient);
   byId('original').hidden = Boolean(message);
@@ -327,10 +313,13 @@ function reflect(data) {
   byId('personal').textContent = message;
   byId('signature').hidden = !sender;
   byId('signature').textContent = sender ? '—— ' + sender : '';
-  letter.querySelector('.letter-actions').hidden = !data.some(Boolean);
+  if (letter) {
+    const actions = letter.querySelector('.letter-actions');
+    if (actions) actions.hidden = !data.some(Boolean);
+  }
 }
 function saveCard() {
-  const data = fields.map((el,i) => el.value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0,el.maxLength));
+  const data = fields.map((el,i) => el ? el.value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0,fieldMax[i]) : '');
   const hash = encodeCard(data);
   reflect(data);
   // A new fragment replaces only this tab's displayed card. Local copies also share the live URL.
@@ -344,9 +333,10 @@ function infoBox(dialog) {return dialog.querySelector('.feedback')}
 let revision = 0;
 function invalidateCopy() {
   revision++;
-  infoBox(editor).replaceChildren();
-  infoBox(letter).replaceChildren();
-  byId('counter').textContent = byId('wish').value.length + ' / ' + byId('wish').maxLength;
+  if (editor) infoBox(editor).replaceChildren();
+  if (letter) infoBox(letter).replaceChildren();
+  const wish = byId('wish'), counter = byId('counter');
+  if (wish && counter) counter.textContent = wish.value.length + ' / ' + wish.maxLength;
 }
 async function copyCard(url, dialog) {
   const token = ++revision;
@@ -369,11 +359,12 @@ async function copyCard(url, dialog) {
   }
 }
 function fill(data) {
-  fields.forEach((el,i) => {el.value = data[i]});
+  fields.forEach((el,i) => {if (el) el.value = data[i]});
   invalidateCopy();
 }
 function showDialog(dialog) {
-  for (const other of [letter, editor]) if (other.open && other !== dialog) other.close();
+  if (!dialog) return;
+  for (const other of [letter, editor].filter(Boolean)) if (other.open && other !== dialog) other.close();
   invalidateCopy();
   toast.classList.remove('show');
   if (!dialog.open) dialog.showModal();
@@ -387,7 +378,7 @@ function readLetter() {
   showDialog(letter);
   if (!quiet) burst(x, y-H, 0, .85);
 }
-for (const dialog of [letter, editor]) {
+for (const dialog of [letter, editor].filter(Boolean)) {
   dialog.querySelector('.close').onclick = () => dialog.close();
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
@@ -396,27 +387,34 @@ for (const dialog of [letter, editor]) {
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
-    if (!editor.open && !letter.open) requestFrame();
+    if (!editor?.open && !letter?.open) requestFrame();
   });
 }
 byId('openLetter').onclick = readLetter;
-edit.onclick = compose;
-byId('rewrite').onclick = compose;
-byId('compose').oninput = invalidateCopy;
-byId('compose').onsubmit = event => {
-  event.preventDefault();
-  saveCard();
-  readLetter();
-};
-byId('copyEdit').onclick = () => copyCard(saveCard(),editor);
-byId('copyLetter').onclick = () => copyCard(shareBase + encodeCard(current),letter);
-byId('reset').onclick = () => {
+if (edit) edit.onclick = compose;
+const rewrite = byId('rewrite');
+if (rewrite) rewrite.onclick = compose;
+const composeForm = byId('compose');
+if (composeForm) {
+  composeForm.oninput = invalidateCopy;
+  composeForm.onsubmit = event => {
+    event.preventDefault();
+    saveCard();
+    readLetter();
+  };
+}
+const copyEdit = byId('copyEdit');
+if (copyEdit) copyEdit.onclick = () => copyCard(saveCard(),editor);
+const copyLetter = byId('copyLetter');
+if (copyLetter) copyLetter.onclick = () => copyCard(shareBase + encodeCard(current),letter);
+const reset = byId('reset');
+if (reset) reset.onclick = () => {
   fill(blank());
   infoBox(editor).textContent = '保存后恢复默认贺卡，已分享的链接不受影响。';
 };
 window.addEventListener('hashchange', () => {
-  if(editor.open) editor.close();
-  if(letter.open) letter.close();
+  if(editor?.open) editor.close();
+  if(letter?.open) letter.close();
   reflect(readCard());
   invalidateCopy();
 });
@@ -686,7 +684,7 @@ function drawTree(t,p,spin) {
 function draw(now) {
   pendingFrame=0;
   if(layoutDirty) resize();
-  if(letter.open||editor.open){last=now;return}
+  if(letter?.open||editor?.open){last=now;return}
   const dt=Math.min(.075,Math.max(0,(now-last)/1000));
   last=now;
   const t=quiet?6:now/1000, p=quiet&&!replaying?1:Math.max(0,Math.min(1,(now-start)/3600));
@@ -720,13 +718,13 @@ scene.onpointerdown=e=>{
 };
 scene.onpointermove=e=>{
   if(drag&&drag.id===e.pointerId){const delta=e.clientX-drag.X;if(Math.abs(delta)>3||drag.m){drag.m=true;turn+=delta*.012;inertia=delta*.009;drag.X=e.clientX;requestFrame()}}
-  if(!quiet&&!letter.open&&!editor.open&&dust.length<140){for(let i=0;i<3;i++)dust.push({X:e.clientX,Y:e.clientY-scene.getBoundingClientRect().top,a:R()*T,l:1});requestFrame()}
+  if(!quiet&&!letter?.open&&!editor?.open&&dust.length<140){for(let i=0;i<3;i++)dust.push({X:e.clientX,Y:e.clientY-scene.getBoundingClientRect().top,a:R()*T,l:1});requestFrame()}
 };
 scene.onpointerup=e=>{if(drag&&!drag.m){burst(e.clientX,e.clientY-scene.getBoundingClientRect().top);notify('愿望已升空')}drag=null;requestFrame()};
 scene.onpointercancel=()=>{drag=null};
 document.addEventListener('keydown',e=>{
   if(e.target?.matches?.('input,textarea'))return;
-  if(e.key==='Escape'&&(letter.open||editor.open)){letter.close();editor.close();return}
+  if(e.key==='Escape'&&(letter?.open||editor?.open)){letter?.close();editor?.close();return}
   if(e.key.toLowerCase()==='r')replay.click();
   else if(e.key.toLowerCase()==='m')sound.click();
   else if(e.key.toLowerCase()==='s')snowfall.click();
