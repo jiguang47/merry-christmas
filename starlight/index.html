@@ -404,7 +404,10 @@ if (composeForm) {
   };
 }
 const copyEdit = byId('copyEdit');
-if (copyEdit) copyEdit.onclick = () => copyCard(saveCard(),editor);
+if (copyEdit) copyEdit.onclick = () => {
+  const url = saveCard();
+  copyCard(url,editor);
+};
 const copyLetter = byId('copyLetter');
 if (copyLetter) copyLetter.onclick = () => copyCard(shareBase + encodeCard(current),letter);
 const reset = byId('reset');
