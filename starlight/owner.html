@@ -428,7 +428,10 @@ if (composeForm) {
   };
 }
 const copyEdit = byId('copyEdit');
-if (copyEdit) copyEdit.onclick = () => copyCard(saveCard(),editor);
+if (copyEdit) copyEdit.onclick = () => {
+  const url = saveCard();
+  copyCard(url,editor);
+};
 const copyLetter = byId('copyLetter');
 if (copyLetter) copyLetter.onclick = () => copyCard(shareBase + encodeCard(current),letter);
 const reset = byId('reset');
@@ -776,6 +779,7 @@ if(!quiet)setTimeout(()=>festival(),3030);
 <script>
 (async()=>{
  const expected='b4llRihY3a5nFFE09KMkqbqZ2pu7au363AZ497FbK4Y', storage='christmas-owner-unlocked-v1';
+ if(location.hash.startsWith('#card=')){ location.replace('https://jiguang47.github.io/merry-christmas/starlight/'+location.hash); return; }
  const raw=location.hash.startsWith('#owner=')?location.hash.slice(7):'';
  const digest=async value=>{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')};
  const valid=raw && await digest(raw)===expected;
