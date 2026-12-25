@@ -250,9 +250,6 @@ input::placeholder,textarea::placeholder{color:#88715a;font-size:14px}
   </div>
   <div id="signature" hidden></div>
   <div class="postscript" lang="en">Merry Christmas</div>
-  <div class="letter-actions" hidden>
-   <button type="button" id="copyLetter" class="primary"><svg aria-hidden="true"><use href="#chain"/></svg>复制专属链接</button>
-  </div>
   <div class="feedback" role="status"></div>
  </div>
 </dialog>
@@ -292,6 +289,8 @@ function readCard() {
     const base64 = raw.replaceAll('-','+').replaceAll('_','/') + '='.repeat((4 - raw.length % 4) % 4);
     const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
     const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    // Older links omitted the salutation between the sender and cover.
+    if (Array.isArray(data) && data.length === 4) data.splice(2,0,'');
     if (!Array.isArray(data) || data.length !== fieldIds.length ||
         !data.every((v,i) => typeof v === 'string' && v.length <= fieldMax[i] &&
            !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v) && (i === 4 || !v.includes('\n')))) throw Error();
@@ -306,8 +305,9 @@ function reflect(data) {
   const [recipient, sender, salutation, cover, message] = data;
   byId('greeting').textContent = cover || (recipient ? recipient + '，圣诞快乐！' : defaultCover);
   if (edit) edit.querySelector('span').textContent = data.some(Boolean) ? '编辑祝福' : '写祝福';
-  byId('dear').textContent = recipient ? (salutation || '亲爱的') + recipient : 'Dear You';
-  byId('dear').classList.toggle('english', !recipient);
+  const joiner = /[a-z]$/i.test(salutation) ? ' ' : '';
+  byId('dear').textContent = recipient ? (salutation || '亲爱的') + joiner + recipient : salutation || 'Dear You';
+  byId('dear').classList.toggle('english', !recipient && !salutation);
   byId('original').hidden = Boolean(message);
   byId('personal').hidden = !message;
   byId('personal').textContent = message;
